@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { DEFAULT_SITE_DATA } from '../data/defaultSiteData.ts';
 import type { SiteDataSnapshot } from '../types.ts';
 
 interface SiteDataContextValue {
-  data: SiteDataSnapshot | null;
+  data: SiteDataSnapshot;
   loading: boolean;
   error: string | null;
   refreshSiteData: () => Promise<void>;
@@ -11,7 +12,7 @@ interface SiteDataContextValue {
 const SiteDataContext = createContext<SiteDataContextValue | undefined>(undefined);
 
 export function SiteDataProvider({ children }: { children: React.ReactNode }) {
-  const [data, setData] = useState<SiteDataSnapshot | null>(null);
+  const [data, setData] = useState<SiteDataSnapshot>(DEFAULT_SITE_DATA);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,8 +23,14 @@ export function SiteDataProvider({ children }: { children: React.ReactNode }) {
       if (!res.ok) {
         throw new Error('Unable to load showcase data.');
       }
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Unexpected response format.');
+      }
       const json = (await res.json()) as SiteDataSnapshot;
-      setData(json);
+      if (json && Array.isArray(json.services) && json.services.length > 0) {
+        setData(json);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load site data.');
     } finally {

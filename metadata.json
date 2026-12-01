@@ -1,0 +1,6 @@
+{
+  "name": "MM Caterers & Decorators",
+  "description": "Luxury catering, wedding stage styling, and event decoration services in Gulshan-e-Iqbal, Karachi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
